@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Radio AIRE Live — La Web Radio AI per gli Italiani nel Mondo</title>
+  <meta name="description" content="Radio AIRE Live (radioairelive.com): la prima web radio dedicata agli italiani all'estero con musica 100% generata con l'Intelligenza Artificiale, in tutte le lingue e libera da copyright." />
+  <meta property="og:title" content="Radio AIRE Live — La Web Radio AI per gli Italiani nel Mondo" />
+  <meta property="og:description" content="Musica AI senza confini e senza copyright, 24/7 per la community italiana nel mondo. Ascolta ora o invia il tuo brano!" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://radioairelive.com/" />
+  <meta property="og:site_name" content="Radio AIRE Live" />
+  <meta property="og:locale" content="it_IT" />
+  <meta property="og:image" content="https://radioairelive.com/img/og-cover.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Radio AIRE Live — La Web Radio AI per gli Italiani nel Mondo" />
+  <meta name="twitter:description" content="Musica AI in qualsiasi lingua e libera da copyright, 24/7 per gli italiani all'estero." />
+  <meta name="twitter:image" content="https://radioairelive.com/img/og-cover.png" />
+  <link rel="canonical" href="https://radioairelive.com/" />
+  <link rel="icon" type="image/png" href="img/logo.png" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "RadioStation",
+        "name": "Radio AIRE Live",
+        "url": "https://radioairelive.com/",
+        "logo": "https://radioairelive.com/img/logo.png",
+        "image": "https://radioairelive.com/img/og-cover.png",
+        "description": "Web radio dedicata agli italiani all'estero con musica 100% generata con l'Intelligenza Artificiale in tutte le lingue e libera da copyright.",
+        "email": "info@radioairelive.com",
+        "broadcastTimezone": "UTC",
+        "inLanguage": ["it", "en"]
+      },
+      {
+        "@type": "WebSite",
+        "name": "Radio AIRE Live",
+        "url": "https://radioairelive.com/"
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Cos'è Radio AIRE Live?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Radio AIRE Live (radioairelive.com) è una web radio dedicata agli italiani che vivono all'estero (AIRE), con programmazione continua di musica generata con l'Intelligenza Artificiale in qualsiasi lingua e libera da copyright."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Tutti gli ascoltatori sentono lo stesso brano nello stesso momento?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Sì. Il player si sincronizza sull'orario UTC: ovunque ti trovi nel mondo, quando premi Ascolta Ora ti sintonizzi sullo stesso brano e sullo stesso punto della scaletta degli altri ascoltatori."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Posso inviare una mia canzone generata con l'AI?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Sì, puoi inviare il tuo brano tramite il modulo sul sito. È necessario disporre dei diritti commerciali e di diffusione sulla traccia (ad esempio tramite un piano a pagamento della piattaforma AI usata) e accettare la liberatoria di messa in onda."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "La musica trasmessa è libera da copyright?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Sì, la programmazione include esclusivamente brani originali generati con l'AI e accompagnati da liberatoria, privi di vincoli SIAE, SCF o di società di gestione collettiva."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Header / Navbar -->
+  <header class="site-header">
+    <div class="container nav-container">
+      <a href="#top" class="brand" aria-label="Radio AIRE Live Home">
+        <img src="img/logo.png" alt="Logo Radio AIRE Live" class="brand-logo" width="40" height="40" />
+        <span class="brand-text">Radio <strong>AIRE</strong> <span class="brand-live">LIVE</span></span>
+      </a>
+
+      <nav class="main-nav" aria-label="Navigazione principale">
+        <a href="#ascolta">In Onda</a>
+        <a href="#scaletta">In Rotazione</a>
+        <a href="#progetto">Il Progetto</a>
+        <a href="#attivita">Attività</a>
+        <a href="#invia-brano" class="nav-cta">Invia un brano AI</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero + Live Synced Player -->
+    <section id="ascolta" class="hero-section">
+      <canvas id="wave-canvas" class="wave-canvas" aria-hidden="true"></canvas>
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="hero-glow-orange" aria-hidden="true"></div>
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="pill-badge">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span>AI + AIRE • IN ONDA 24/7 NEL MONDO</span>
+          </div>
+          <h1>La colonna sonora <span class="gradient-text">100% AI</span> per gli italiani all'estero.</h1>
+          <p class="hero-subtitle">
+            Musica generata con l'Intelligenza Artificiale in qualsiasi lingua, libera da copyright e creata anche dalla nostra community. Ovunque tu viva nel mondo, premi play e sintonizzati sullo stesso brano in tempo reale.
+          </p>
+          <div class="hero-actions">
+            <button type="button" class="btn btn-primary" id="hero-play-trigger">
+              <span id="hero-play-label">Ascolta Ora</span>
+            </button>
+            <a href="#invia-brano" class="btn btn-secondary">Invia la tua canzone AI</a>
+          </div>
+          <div class="hero-stats">
+            <div class="stat-item">
+              <strong>24/7</strong>
+              <span>Rotazione continua</span>
+            </div>
+            <div class="stat-item">
+              <strong>0% Copyright</strong>
+              <span>Musica AI con liberatoria</span>
+            </div>
+            <div class="stat-item">
+              <strong>Globale</strong>
+              <span>Sincronizzata UTC</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Radio Player Card -->
+        <div class="player-card" role="region" aria-label="Lettore Radio AIRE Live">
+          <div class="player-top">
+            <div class="on-air-tag" id="on-air-tag">
+              <span class="pulse-dot"></span>
+              <span id="player-status-text">PRONTA ALL'ASCOLTO</span>
+            </div>
+            <span class="sync-badge" title="Tutti gli ascoltatori sentono lo stesso brano nello stesso momento">
+              Sync UTC
+            </span>
+          </div>
+
+          <div class="now-playing">
+            <div class="cover-art" aria-hidden="true">
+              <img src="img/logo.png" alt="" class="cover-logo" width="82" height="82" />
+              <div class="equalizer" id="equalizer">
+                <span></span><span></span><span></span><span></span><span></span>
+              </div>
+            </div>
+            <div class="track-meta">
+              <span class="track-label">In onda adesso</span>
+              <h2 class="track-title" id="track-title">Caricamento scaletta...</h2>
+              <p class="track-artist" id="track-artist">Radio AIRE Live</p>
+              <span class="track-tag" id="track-tag">AI Music</span>
+            </div>
+          </div>
+
+          <div class="progress-wrap">
+            <div class="progress-bar" aria-hidden="true">
+              <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            <div class="time-row">
+              <span id="current-time">0:00</span>
+              <span id="total-time">0:00</span>
+            </div>
+          </div>
+
+          <div class="player-controls">
+            <button type="button" class="play-btn" id="play-btn" aria-label="Avvia o metti in pausa la radio">
+              <svg id="icon-play" width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
+                <polygon points="6 4 20 12 6 20 6 4"/>
+              </svg>
+              <svg id="icon-pause" width="26" height="26" viewBox="0 0 24 24" fill="currentColor" hidden>
+                <rect x="6" y="4" width="4" height="16"/>
+                <rect x="14" y="4" width="4" height="16"/>
+              </svg>
+            </button>
+
+            <div class="volume-control">
+              <button type="button" class="mute-btn" id="mute-btn" aria-label="Attiva o disattiva audio">
+                <svg id="icon-vol" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                </svg>
+              </button>
+              <input type="range" id="volume-slider" min="0" max="1" step="0.02" value="0.85" aria-label="Volume" />
+            </div>
+          </div>
+
+          <p class="player-notice" id="player-notice" hidden></p>
+
+          <div class="up-next">
+            <span class="up-next-label">A seguire:</span>
+            <span class="up-next-title" id="up-next-title">—</span>
+          </div>
+
+          <div class="queue-preview" id="queue-preview" aria-label="Prossimi brani in scaletta"></div>
+
+          <audio id="radio-audio" preload="metadata"></audio>
+        </div>
+      </div>
+    </section>
+
+    <!-- Scaletta in Rotazione -->
+    <section id="scaletta" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">In Rotazione 24/7</span>
+          <h2>I brani e i jingle della programmazione</h2>
+          <p>Rotazione continua con i nostri brani AI originali e liberi da copyright. La scaletta cresce con ogni nuova canzone inviata dalla community.</p>
+        </div>
+        <div class="playlist-grid" id="playlist-grid"></div>
+      </div>
+    </section>
+
+    <!-- Il Progetto -->
+    <section id="progetto" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">Perché Radio AIRE Live</span>
+          <h2>Un ponte sonoro tra l'Italia e il resto del mondo</h2>
+          <p>Uniamo l'identità degli italiani residenti all'estero (AIRE) con la creatività della musica generata tramite Intelligenza Artificiale.</p>
+        </div>
+
+        <div class="cards-grid">
+          <article class="info-card card-emerald">
+            <div class="card-graphic">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M2 12h20"/>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+              </svg>
+            </div>
+            <h3>Pensata per chi vive all'estero</h3>
+            <p>Da Dublino a Londra, da Berlino a Melbourne: una radio che parla italiano ma abbraccia sonorità e lingue di tutto il mondo.</p>
+          </article>
+
+          <article class="info-card card-cyan">
+            <div class="card-graphic">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 18V5l12-2v13"/>
+                <circle cx="6" cy="18" r="3"/>
+                <circle cx="18" cy="16" r="3"/>
+              </svg>
+            </div>
+            <h3>Musica 100% AI &amp; Senza Confini</h3>
+            <p>Pop, elettronica, rock, lo-fi, cantautorato sperimentale: ogni brano in rotazione nasce dall'incontro tra creatività umana e AI.</p>
+          </article>
+
+          <article class="info-card card-orange">
+            <div class="card-graphic">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                <path d="m9 12 2 2 4-4"/>
+              </svg>
+            </div>
+            <h3>Libera da Copyright</h3>
+            <p>Ogni traccia trasmessa è verificata e accompagnata da una liberatoria firmata dall'autore, per garantire una diffusione sicura e trasparente.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Spazio Attività / Partner -->
+    <section id="attivita" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">Le Nostre Attività</span>
+          <h2>Progetti e iniziative collegate alla radio</h2>
+          <p>Al momento Radio AIRE Live non ospita sponsor esterni: sosteniamo il palinsesto promuovendo esclusivamente le nostre attività.</p>
+        </div>
+
+        <div class="partner-banner">
+          <div>
+            <span class="partner-badge">In Evidenza</span>
+            <h3>Vuoi far conoscere la tua musica o collaborare con noi?</h3>
+            <p>Scopri i nostri progetti digitali dedicati alle comunità italiane e alle attività locali in Irlanda e in Europa.</p>
+          </div>
+          <a href="mailto:info@radioairelive.com" class="btn btn-secondary">Contattaci: info@radioairelive.com</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Invia il tuo brano AI + Liberatoria -->
+    <section id="invia-brano" class="section">
+      <div class="container submit-grid">
+        <div class="submit-info">
+          <span class="section-kicker">Spazio Creator AI</span>
+          <h2>Invia la tua canzone AI in rotazione</h2>
+          <p>Crei musica con Suno, Udio o altri strumenti di Intelligenza Artificiale? Invia il tuo brano: se idoneo alla linea editoriale, entrerà nella programmazione di <strong>Radio AIRE Live</strong> con il tuo nome e la città da cui scrivi.</p>
+
+          <ul class="checklist">
+            <li>Accettiamo brani in <strong>italiano o qualsiasi altra lingua</strong>.</li>
+            <li>Formato consigliato: <strong>MP3 (320 kbps)</strong> tramite link diretto (Google Drive, Dropbox, ecc.).</li>
+            <li>È obbligatorio disporre dei <strong>diritti commerciali/di diffusione</strong> sul brano (es. piano a pagamento della piattaforma AI usata).</li>
+            <li>È richiesta l'accettazione della <a href="liberatoria.html">liberatoria di messa in onda</a>.</li>
+          </ul>
+        </div>
+
+        <form class="submit-form" id="track-submit-form" novalidate>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="artist-name">Nome o Nickname Artista *</label>
+              <input type="text" id="artist-name" name="artist_name" placeholder="Es. Marco Rossi / AI Sound" required />
+            </div>
+            <div class="form-group">
+              <label for="artist-email">Email di contatto *</label>
+              <input type="email" id="artist-email" name="artist_email" placeholder="nome@esempio.com" required />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="artist-city">Città / Paese (opzionale)</label>
+              <input type="text" id="artist-city" name="artist_city" placeholder="Es. Dublino, Irlanda" />
+            </div>
+            <div class="form-group">
+              <label for="track-language">Lingua del brano *</label>
+              <input type="text" id="track-language" name="track_language" placeholder="Es. Italiano, Inglese..." required />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="input-track-title">Titolo del brano *</label>
+              <input type="text" id="input-track-title" name="track_title" placeholder="Titolo della canzone" required />
+            </div>
+            <div class="form-group">
+              <label for="ai-tool">Piattaforma AI utilizzata *</label>
+              <select id="ai-tool" name="ai_tool" required>
+                <option value="">Seleziona...</option>
+                <option value="Suno (Piano Pro/Premier)">Suno (Piano Pro / Premier)</option>
+                <option value="Udio (Piano a pagamento)">Udio (Piano a pagamento)</option>
+                <option value="Altro strumento con diritti commerciali">Altro strumento AI con diritti commerciali</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="track-url">Link al file audio (MP3/WAV) *</label>
+            <input type="url" id="track-url" name="track_url" placeholder="https://drive.google.com/..." required />
+          </div>
+
+          <div class="form-group checkbox-group">
+            <label class="checkbox-label">
+              <input type="checkbox" id="release-consent" name="release_consent" required />
+              <span>
+                Dichiaro di possedere tutti i diritti necessari (inclusi quelli commerciali/di diffusione) sul brano inviato, confermo che è libero da vincoli SIAE/SCF o di terzi e accetto integralmente la <a href="liberatoria.html" target="_blank" rel="noopener">Liberatoria per la messa in onda su radioairelive.com</a>. *
+              </span>
+            </label>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full">Invia Brano per la Selezione</button>
+          <p class="form-feedback" id="form-feedback" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">Domande Frequenti</span>
+          <h2>Tutto quello che c'è da sapere su Radio AIRE Live</h2>
+        </div>
+
+        <div class="faq-grid">
+          <article class="faq-item">
+            <h3>Cos'è Radio AIRE Live?</h3>
+            <p>È una web radio dedicata agli italiani che vivono all'estero (AIRE), con musica 100% generata con l'Intelligenza Artificiale in qualsiasi lingua e libera da copyright.</p>
+          </article>
+          <article class="faq-item">
+            <h3>Tutti ascoltano la stessa canzone?</h3>
+            <p>Sì: il player calcola la posizione in base all'orario UTC, così chiunque prema play da qualsiasi fuso orario si sintonizza sullo stesso brano nello stesso istante.</p>
+          </article>
+          <article class="faq-item">
+            <h3>Come posso inviare un mio brano AI?</h3>
+            <p>Compila il modulo qui sopra con il link al file audio e accetta la liberatoria: devi avere i diritti commerciali/di diffusione sul brano (es. piano a pagamento Suno o Udio).</p>
+          </article>
+          <article class="faq-item">
+            <h3>La musica è libera da copyright?</h3>
+            <p>Sì. Trasmettiamo solo brani AI originali e con liberatoria, senza vincoli SIAE, SCF o di società di gestione collettiva.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <strong class="footer-brand">Radio AIRE Live</strong>
+        <p>La web radio AI per gli italiani nel mondo — <a href="https://radioairelive.com">radioairelive.com</a></p>
+      </div>
+      <div class="footer-links">
+        <a href="liberatoria.html">Liberatoria Brani</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="mailto:info@radioairelive.com">info@radioairelive.com</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/playlist.js?v=4"></script>
+  <script src="js/player.js?v=4"></script>
+</body>
+</html>
