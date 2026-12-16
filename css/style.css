@@ -345,6 +345,23 @@ h1, h2, h3 {
   color: #a7f3d0;
 }
 
+.player-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.listeners-badge {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #a7f3d0;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(16, 185, 129, 0.32);
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+
 .sync-badge {
   font-size: 0.74rem;
   font-weight: 600;

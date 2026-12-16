@@ -24,6 +24,7 @@
   const volumeSlider = document.getElementById("volume-slider");
   const muteBtn = document.getElementById("mute-btn");
   const noticeEl = document.getElementById("player-notice");
+  const listenersCountEl = document.getElementById("listeners-count");
 
   const SONG_FADE_SEC = 3.5;
   const JINGLE_FADE_SEC = 0.8;
@@ -300,6 +301,7 @@
     updateTrackMetadata(currentIndex);
     setPlayingUI(true);
     loadAndPlayOnActiveDeck(synced.index, startOffset);
+    sendListenerHeartbeat();
   }
 
   function pauseRadio() {
@@ -307,6 +309,7 @@
     deckA.pause();
     deckB.pause();
     setPlayingUI(false);
+    sendListenerHeartbeat();
   }
 
   function toggleRadio() {
@@ -358,6 +361,32 @@
   updateTrackMetadata(currentIndex);
   syncProgressUI();
   window.setInterval(syncProgressUI, 250);
+
+  // Contatore ascoltatori live (Cloudflare Durable Object /api/listeners)
+  const sessionId = (window.crypto && window.crypto.randomUUID)
+    ? window.crypto.randomUUID()
+    : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+
+  function sendListenerHeartbeat() {
+    if (!listenersCountEl) return;
+    const url = `/api/listeners?id=${encodeURIComponent(sessionId)}&playing=${isPlaying ? "1" : "0"}`;
+    window.fetch(url, { method: "POST" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data && typeof data.listening === "number") {
+          listenersCountEl.textContent = String(data.listening);
+        }
+      })
+      .catch(() => {});
+  }
+
+  sendListenerHeartbeat();
+  window.setInterval(sendListenerHeartbeat, 20000);
+  window.addEventListener("pagehide", () => {
+    if (navigator.sendBeacon) {
+      navigator.sendBeacon(`/api/listeners?id=${encodeURIComponent(sessionId)}&leave=1`);
+    }
+  });
 
   // Gestione modulo invio brani AI
   const form = document.getElementById("track-submit-form");

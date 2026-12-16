@@ -154,9 +154,14 @@
               <span class="pulse-dot"></span>
               <span id="player-status-text">PRONTA ALL'ASCOLTO</span>
             </div>
-            <span class="sync-badge" title="Tutti gli ascoltatori sentono lo stesso brano nello stesso momento">
-              Sync UTC
-            </span>
+            <div class="player-badges">
+              <span class="listeners-badge" id="listeners-badge" title="Persone attualmente in ascolto su Radio AIRE Live">
+                <span aria-hidden="true">🎧</span> <span id="listeners-count">0</span> in ascolto
+              </span>
+              <span class="sync-badge" title="Tutti gli ascoltatori sentono lo stesso brano nello stesso momento">
+                Sync UTC
+              </span>
+            </div>
           </div>
 
           <div class="now-playing">
@@ -423,7 +428,7 @@
     </div>
   </footer>
 
-  <script src="js/playlist.js?v=4"></script>
-  <script src="js/player.js?v=4"></script>
+  <script src="js/playlist.js?v=5"></script>
+  <script src="js/player.js?v=5"></script>
 </body>
 </html>
