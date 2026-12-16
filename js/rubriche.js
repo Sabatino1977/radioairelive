@@ -90,30 +90,26 @@
     }
   }
 
+  function isRadioActive() {
+    if (window.RADIO_CONTROLLER) return window.RADIO_CONTROLLER.isPlaying();
+    return Boolean(radioAudio && !radioAudio.paused);
+  }
+
   function fadeRadioOut(durationMs, onDone) {
-    if (!radioAudio || radioAudio.paused) {
-      if (onDone) onDone();
+    if (window.RADIO_CONTROLLER) {
+      if (!window.RADIO_CONTROLLER.isPlaying()) {
+        if (onDone) onDone();
+        return;
+      }
+      if (isFadingRadio) return;
+      isFadingRadio = true;
+      window.RADIO_CONTROLLER.fadeOut(durationMs, () => {
+        isFadingRadio = false;
+        if (onDone) onDone();
+      });
       return;
     }
-    if (isFadingRadio) return;
-    isFadingRadio = true;
-    const startVol = radioAudio.volume;
-    const steps = 20;
-    const stepTime = Math.max(30, Math.floor(durationMs / steps));
-    let currentStep = 0;
-
-    const timer = setInterval(() => {
-      currentStep += 1;
-      const ratio = Math.max(0, 1 - currentStep / steps);
-      if (radioAudio && !radioAudio.paused) {
-        radioAudio.volume = Math.max(0, startVol * ratio);
-      }
-      if (currentStep >= steps) {
-        clearInterval(timer);
-        isFadingRadio = false;
-        if (onDone) onDone(startVol);
-      }
-    }, stepTime);
+    if (onDone) onDone();
   }
 
   function stopSpecialAudio(resumeRadio) {
@@ -122,9 +118,13 @@
     specialAudio.currentTime = 0;
     activeSpecial = null;
     resetButtons();
-    if (resumeRadio && wasRadioPlaying && playBtn && radioAudio && radioAudio.paused) {
+    if (resumeRadio && wasRadioPlaying) {
       wasRadioPlaying = false;
-      playBtn.click();
+      if (window.RADIO_CONTROLLER) {
+        window.RADIO_CONTROLLER.resumeFromBulletin();
+      } else if (playBtn && radioAudio && radioAudio.paused) {
+        playBtn.click();
+      }
     } else {
       wasRadioPlaying = false;
     }
@@ -132,11 +132,13 @@
 
   function playBulletinNow(type, isScheduled) {
     if (!specialAudio) return;
-    if (radioAudio && !radioAudio.paused && playBtn) {
+    if (isRadioActive()) {
       wasRadioPlaying = true;
-      const savedVol = radioAudio.volume || 0.85;
-      playBtn.click();
-      radioAudio.volume = savedVol;
+      if (window.RADIO_CONTROLLER) {
+        window.RADIO_CONTROLLER.pauseForBulletin();
+      } else if (playBtn) {
+        playBtn.click();
+      }
     }
 
     activeSpecial = type;
@@ -177,7 +179,7 @@
       stopSpecialAudio(true);
       return;
     }
-    if (!isScheduled && radioAudio && !radioAudio.paused) {
+    if (!isScheduled && isRadioActive()) {
       fadeRadioOut(1000, () => playBulletinNow(type, false));
     } else {
       playBulletinNow(type, isScheduled);
@@ -194,7 +196,7 @@
 
   // Controllo ogni secondo: sfuma 5s prima dell'ora stabilita, poi manda il TG/Oroscopo
   setInterval(() => {
-    if (!radioAudio || radioAudio.paused) return;
+    if (!isRadioActive()) return;
     const now = new Date();
     const hh = now.getHours();
     const mm = now.getMinutes();

@@ -320,6 +320,52 @@
     }
   }
 
+  let bulletinFadeTimer = null;
+  window.RADIO_CONTROLLER = {
+    isPlaying: () => isPlaying,
+    fadeOut: (durationMs, onDone) => {
+      if (!isPlaying) {
+        if (onDone) onDone();
+        return;
+      }
+      if (bulletinFadeTimer) clearInterval(bulletinFadeTimer);
+      cancelFade();
+      const startActive = activeGain;
+      const startIdle = idleGain;
+      const steps = 20;
+      const stepTime = Math.max(30, Math.floor(durationMs / steps));
+      let step = 0;
+      bulletinFadeTimer = setInterval(() => {
+        step += 1;
+        const ratio = Math.max(0, 1 - step / steps);
+        activeGain = startActive * ratio;
+        idleGain = startIdle * ratio;
+        applyVolumes();
+        if (step >= steps) {
+          clearInterval(bulletinFadeTimer);
+          bulletinFadeTimer = null;
+          if (onDone) onDone();
+        }
+      }, stepTime);
+    },
+    pauseForBulletin: () => {
+      if (bulletinFadeTimer) {
+        clearInterval(bulletinFadeTimer);
+        bulletinFadeTimer = null;
+      }
+      pauseRadio();
+      activeGain = 1;
+      idleGain = 0;
+      applyVolumes();
+    },
+    resumeFromBulletin: () => {
+      activeGain = 1;
+      idleGain = 0;
+      applyVolumes();
+      if (!isPlaying) startRadio();
+    }
+  };
+
   [deckA, deckB].forEach((deck) => {
     deck.addEventListener("ended", () => {
       if (!isPlaying || deck !== activeDeck || isCrossfading) return;
