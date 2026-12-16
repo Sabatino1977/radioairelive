@@ -90,6 +90,11 @@ a:hover {
   flex-shrink: 0;
 }
 
+.brand-aire,
+.brand-inline {
+  font-weight: 700;
+}
+
 .brand-live {
   font-size: 0.72rem;
   font-weight: 700;
@@ -1020,6 +1025,8 @@ h1, h2, h3 {
 }
 
 .footer-brand {
+  display: inline-block;
+  font-weight: 700;
   color: var(--text-main);
   font-family: "Space Grotesk", sans-serif;
 }
