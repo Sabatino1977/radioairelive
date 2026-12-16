@@ -20,6 +20,8 @@
   let activeSpecial = null;
   let wasRadioPlaying = false;
   let lastTriggeredSlot = "";
+  let lastPreFadeSlot = "";
+  let isFadingRadio = false;
 
   function stars(n) {
     const count = Math.max(1, Math.min(5, Number(n || 3)));
@@ -88,6 +90,32 @@
     }
   }
 
+  function fadeRadioOut(durationMs, onDone) {
+    if (!radioAudio || radioAudio.paused) {
+      if (onDone) onDone();
+      return;
+    }
+    if (isFadingRadio) return;
+    isFadingRadio = true;
+    const startVol = radioAudio.volume;
+    const steps = 20;
+    const stepTime = Math.max(30, Math.floor(durationMs / steps));
+    let currentStep = 0;
+
+    const timer = setInterval(() => {
+      currentStep += 1;
+      const ratio = Math.max(0, 1 - currentStep / steps);
+      if (radioAudio && !radioAudio.paused) {
+        radioAudio.volume = Math.max(0, startVol * ratio);
+      }
+      if (currentStep >= steps) {
+        clearInterval(timer);
+        isFadingRadio = false;
+        if (onDone) onDone(startVol);
+      }
+    }, stepTime);
+  }
+
   function stopSpecialAudio(resumeRadio) {
     if (!specialAudio) return;
     specialAudio.pause();
@@ -102,6 +130,46 @@
     }
   }
 
+  function playBulletinNow(type, isScheduled) {
+    if (!specialAudio) return;
+    if (radioAudio && !radioAudio.paused && playBtn) {
+      wasRadioPlaying = true;
+      const savedVol = radioAudio.volume || 0.85;
+      playBtn.click();
+      radioAudio.volume = savedVol;
+    }
+
+    activeSpecial = type;
+    resetButtons();
+    const src = type === "tg" ? "audio/tg.mp3" : "audio/oroscopo.mp3";
+    specialAudio.src = `${src}?t=${Date.now()}`;
+    specialAudio
+      .play()
+      .then(() => {
+        if (type === "tg" && btnTg) {
+          btnTg.textContent = "⏹ Ferma il TG";
+          btnTg.classList.add("is-playing");
+          if (isScheduled && trackTitleEl) {
+            trackTitleEl.textContent = "Telegiornale Flash — Radio AIRE";
+            if (trackArtistEl) trackArtistEl.textContent = "Edizione Oraria Live";
+            if (trackTagEl) trackTagEl.textContent = "Notiziario";
+          }
+        } else if (type === "oroscopo" && btnOro) {
+          btnOro.textContent = "⏹ Ferma Oroscopo";
+          btnOro.classList.add("is-playing");
+          if (isScheduled && trackTitleEl) {
+            trackTitleEl.textContent = "Oroscopo del Giorno — Radio AIRE";
+            if (trackArtistEl) trackArtistEl.textContent = "Rubrica Quotidiana Live";
+            if (trackTagEl) trackTagEl.textContent = "Oroscopo";
+          }
+        }
+      })
+      .catch(() => {
+        activeSpecial = null;
+        resetButtons();
+      });
+  }
+
   function startSpecialAudio(type, isScheduled) {
     if (!specialAudio) return;
     const isSame = activeSpecial === type && !specialAudio.paused;
@@ -109,38 +177,11 @@
       stopSpecialAudio(true);
       return;
     }
-
-    if (radioAudio && !radioAudio.paused && playBtn) {
-      wasRadioPlaying = true;
-      playBtn.click();
+    if (!isScheduled && radioAudio && !radioAudio.paused) {
+      fadeRadioOut(1000, () => playBulletinNow(type, false));
+    } else {
+      playBulletinNow(type, isScheduled);
     }
-
-    activeSpecial = type;
-    resetButtons();
-    const src = type === "tg" ? "audio/tg.mp3" : "audio/oroscopo.mp3";
-    specialAudio.src = `${src}?t=${Date.now()}`;
-    specialAudio.play().then(() => {
-      if (type === "tg" && btnTg) {
-        btnTg.textContent = "⏹ Ferma il TG";
-        btnTg.classList.add("is-playing");
-        if (isScheduled && trackTitleEl) {
-          trackTitleEl.textContent = "Telegiornale Flash — Radio AIRE";
-          if (trackArtistEl) trackArtistEl.textContent = "Edizione Oraria Live";
-          if (trackTagEl) trackTagEl.textContent = "Notiziario";
-        }
-      } else if (type === "oroscopo" && btnOro) {
-        btnOro.textContent = "⏹ Ferma Oroscopo";
-        btnOro.classList.add("is-playing");
-        if (isScheduled && trackTitleEl) {
-          trackTitleEl.textContent = "Oroscopo del Giorno — Radio AIRE";
-          if (trackArtistEl) trackArtistEl.textContent = "Rubrica Quotidiana Live";
-          if (trackTagEl) trackTagEl.textContent = "Oroscopo";
-        }
-      }
-    }).catch(() => {
-      activeSpecial = null;
-      resetButtons();
-    });
   }
 
   window.toggleSpecialAudio = function (type) {
@@ -151,12 +192,33 @@
     specialAudio.addEventListener("ended", () => stopSpecialAudio(true));
   }
 
-  // Controllo orari stabiliti per chi è sintonizzato in diretta
+  // Controllo ogni secondo: sfuma 5s prima dell'ora stabilita, poi manda il TG/Oroscopo
   setInterval(() => {
     if (!radioAudio || radioAudio.paused) return;
     const now = new Date();
     const hh = now.getHours();
     const mm = now.getMinutes();
+    const ss = now.getSeconds();
+    const nextHour = (hh + 1) % 24;
+
+    // Pre-fade 5 secondi prima del TG (:59:55 -> :00:00)
+    if (mm === 59 && ss >= 55 && TG_HOURS.has(nextHour)) {
+      const preKey = `pre-tg-${now.toDateString()}-${nextHour}`;
+      if (preKey !== lastPreFadeSlot) {
+        lastPreFadeSlot = preKey;
+        fadeRadioOut(4500);
+      }
+    }
+
+    // Pre-fade 5 secondi prima dell'Oroscopo (:29:55 -> :30:00)
+    if (mm === 29 && ss >= 55 && ORO_HOURS.has(hh)) {
+      const preKey = `pre-oro-${now.toDateString()}-${hh}`;
+      if (preKey !== lastPreFadeSlot) {
+        lastPreFadeSlot = preKey;
+        fadeRadioOut(4500);
+      }
+    }
+
     const slotKey = `${now.toDateString()}-${hh}:${mm}`;
     if (slotKey === lastTriggeredSlot) return;
 
@@ -167,7 +229,7 @@
       lastTriggeredSlot = slotKey;
       startSpecialAudio("oroscopo", true);
     }
-  }, 5000);
+  }, 1000);
 
   fetch("data/daily.json?t=" + Date.now())
     .then((r) => (r.ok ? r.json() : null))
