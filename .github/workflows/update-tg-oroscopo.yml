@@ -39,9 +39,3 @@ jobs:
           else
             echo "No changes to commit."
           fi
-
-      - name: Deploy to Cloudflare Workers
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: 03852076772e3837fdd178121eb034b0
-        run: npx wrangler@4 deploy
