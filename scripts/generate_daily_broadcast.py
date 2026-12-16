@@ -20,9 +20,10 @@ os.makedirs(DATA_DIR, exist_ok=True)
 
 HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
 
+AIRE_RSS = "https://news.google.com/rss/search?q=italiani+all%27estero+OR+AIRE+OR+consolato+OR+Farnesina&hl=it&gl=IT&ceid=IT:it"
 RSS_SOURCES = [
+    "https://www.ansa.it/sito/notizie/mondo/mondo_rss.xml",
     "https://www.ansa.it/sito/ansait_rss.xml",
-    "https://www.rainews.it/rss/tutti",
 ]
 
 ZODIAC_SIGNS = [
@@ -61,10 +62,58 @@ MONTHS_IT = [
 ]
 
 
+def clean_summary_text(raw_html, title):
+    """Extracts 1-2 clean complete sentences from RSS description without boilerplate."""
+    if not raw_html:
+        return ""
+    desc = BeautifulSoup(raw_html, "html.parser").get_text(" ", strip=True)
+    desc = re.sub(r"\s+", " ", desc).strip()
+    desc = re.sub(r"\s*\(ANSA\)\s*[-–]?\s*", "", desc, flags=re.I).strip()
+    if not desc or desc.lower().startswith("l'articolo"):
+        return ""
+    if len(desc) > 280:
+        cut = desc[:280]
+        last_dot = max(cut.rfind("."), cut.rfind("!"), cut.rfind("?"))
+        desc = cut[:last_dot + 1] if last_dot > 80 else cut.rsplit(" ", 1)[0].rstrip(".,;: ") + "."
+    elif desc[-1] not in ".!?":
+        desc = desc.rstrip(".,;: ") + "."
+    if title.lower()[:30] in desc.lower()[:50]:
+        return ""
+    return desc
+
+
 def fetch_tg_news(limit=5):
-    """Fetches top Italian headlines from ANSA/RaiNews RSS feeds."""
+    """Fetches AIRE / Italians-abroad headlines + Mondo/Italia summaries from RSS."""
     items = []
     seen = set()
+
+    # 1. Up to 3 specific AIRE / Italiani all'estero / Consolato news
+    try:
+        r = requests.get(AIRE_RSS, headers=HEADERS, timeout=12)
+        if r.status_code == 200:
+            root = ET.fromstring(r.content)
+            for el in root.findall(".//item"):
+                if len(items) >= 3:
+                    break
+                t_el = el.find("title")
+                l_el = el.find("link")
+                if t_el is None or not t_el.text:
+                    continue
+                raw_t = re.sub(r"\s+", " ", t_el.text).strip()
+                # Strip trailing " - Source Name" added by Google News
+                title = re.sub(r"\s+-\s+[^-]+$", "", raw_t).strip().rstrip(".,;:")
+                if title in seen or len(title) < 15:
+                    continue
+                seen.add(title)
+                items.append({
+                    "title": title,
+                    "summary": "Aggiornamento dedicato alle comunità italiane all'estero e ai servizi consolari.",
+                    "link": l_el.text.strip() if l_el is not None and l_el.text else "",
+                })
+    except Exception as e:
+        print(f"AIRE RSS error: {e}")
+
+    # 2. Fill remaining up to `limit` with ANSA Mondo & Italia full-summary news
     for url in RSS_SOURCES:
         if len(items) >= limit:
             break
@@ -84,22 +133,10 @@ def fetch_tg_news(limit=5):
                 title = re.sub(r"\s+", " ", t_el.text).strip().rstrip(".,;:")
                 if title in seen or len(title) < 12:
                     continue
+                desc = clean_summary_text(d_el.text if d_el is not None else "", title)
+                if len(desc) < 40:
+                    continue
                 seen.add(title)
-                desc = ""
-                if d_el is not None and d_el.text:
-                    desc = BeautifulSoup(d_el.text, "html.parser").get_text(" ", strip=True)
-                    desc = re.sub(r"\s+", " ", desc).strip()
-                    desc = re.sub(r"\s*\(ANSA\)\s*[-–]?\s*", "", desc, flags=re.I).strip()
-                    # Cut cleanly at last sentence-ending punctuation if too long
-                    if len(desc) > 220:
-                        cut = desc[:220]
-                        last_dot = max(cut.rfind("."), cut.rfind("!"), cut.rfind("?"))
-                        desc = cut[:last_dot + 1] if last_dot > 60 else cut.rsplit(" ", 1)[0].rstrip(".,;: ") + "."
-                    elif desc and desc[-1] not in ".!?":
-                        desc = desc.rstrip(".,;: ") + "."
-                # Avoid repeating title verbatim in summary
-                if desc and title.lower()[:30] in desc.lower()[:45]:
-                    desc = ""
                 items.append({
                     "title": title,
                     "summary": desc,
