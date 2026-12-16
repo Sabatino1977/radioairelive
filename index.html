@@ -101,6 +101,7 @@
 
       <nav class="main-nav" aria-label="Navigazione principale">
         <a href="#ascolta">In Onda</a>
+        <a href="#tg-oroscopo">TG &amp; Oroscopo</a>
         <a href="#scaletta">In Rotazione</a>
         <a href="#progetto">Il Progetto</a>
         <a href="#attivita">Attività</a>
@@ -223,6 +224,47 @@
 
           <audio id="radio-audio" preload="metadata"></audio>
         </div>
+      </div>
+    </section>
+
+    <!-- Telegiornale Flash & Oroscopo del Giorno -->
+    <section id="tg-oroscopo" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">Edicola &amp; Rubriche AI</span>
+          <h2>Telegiornale Flash &amp; Oroscopo del Giorno</h2>
+          <p>Aggiornati ogni giorno automaticamente e trasmessi anche in onda nella programmazione live di Radio AIRE.</p>
+        </div>
+
+        <div class="tg-oro-grid">
+          <article class="rubrica-card">
+            <div class="rubrica-head">
+              <div>
+                <h3 class="rubrica-title">🎙️ Telegiornale Flash</h3>
+                <span class="rubrica-date" id="daily-date-tg">Edizione di oggi</span>
+              </div>
+              <button type="button" class="rubrica-play-btn" id="btn-play-tg" onclick="toggleSpecialAudio('tg')">▶ Ascolta il TG</button>
+            </div>
+            <ul class="tg-list" id="tg-news-list">
+              <li class="tg-item"><div class="tg-item-title">Caricamento notizie in corso...</div></li>
+            </ul>
+          </article>
+
+          <article class="rubrica-card">
+            <div class="rubrica-head">
+              <div>
+                <h3 class="rubrica-title">✨ Oroscopo del Giorno</h3>
+                <span class="rubrica-date" id="daily-date-oro">Tutti i 12 segni</span>
+              </div>
+              <button type="button" class="rubrica-play-btn" id="btn-play-oro" onclick="toggleSpecialAudio('oroscopo')">▶ Ascolta Oroscopo</button>
+            </div>
+            <div class="zodiac-pills" id="zodiac-pills"></div>
+            <div class="oro-detail" id="oro-detail">
+              <div class="oro-sign-title">Seleziona un segno</div>
+            </div>
+          </article>
+        </div>
+        <audio id="special-audio" preload="none"></audio>
       </div>
     </section>
 
@@ -428,7 +470,8 @@
     </div>
   </footer>
 
-  <script src="js/playlist.js?v=5"></script>
-  <script src="js/player.js?v=5"></script>
+  <script src="js/playlist.js?v=6"></script>
+  <script src="js/player.js?v=6"></script>
+  <script src="js/rubriche.js?v=1"></script>
 </body>
 </html>

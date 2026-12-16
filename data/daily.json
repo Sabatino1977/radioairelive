@@ -1,0 +1,143 @@
+{
+  "updated_at": "2026-12-16T22:22:21Z",
+  "date_it": "16 dicembre 2026",
+  "tg_duration": 68,
+  "oroscopo_duration": 97,
+  "tg_items": [
+    {
+      "title": "Cos'è lo shadow banking e come funziona",
+      "summary": "",
+      "link": "https://www.ansa.it/native/ansacom/2026/12/16/cose-lo-shadow-banking-e-come-funziona_998dd786-f62d-47e4-a32b-35614b4fbc43.html"
+    },
+    {
+      "title": "Obesità e diabete, l'Ue approva la pillola a somministrazione giornaliera",
+      "summary": "Ok della Commissione Europea a orforglipron, prima piccola molecola agonista di Glp-1",
+      "link": "https://www.ansa.it/canale_saluteebenessere/notizie/diabete/2026/12/15/obesita-e-diabete-lue-approva-la-pillola-a-somministrazione-giornaliera_5a7d8d57-f1a6-44d0-90da-21662f71da23.html"
+    },
+    {
+      "title": "Panettone artigianale in mille varianti, i trend del Natale 2026",
+      "summary": "Con creme accanto, farciture di albicocca e altre golosità",
+      "link": "https://www.ansa.it/canale_lifestyle/notizie/food/2026/12/04/panettone-artigianale-in-mille-varianti-i-trend-del-natale-2026_2fd4327c-8a7e-4766-a824-364e8ab1b5e6.html"
+    },
+    {
+      "title": "L'IA scova centinaia di studi scientifici anomali, coinvolto anche un Nobel",
+      "summary": "Negli articoli dati non reali, ma creati da generatori di numeri casuali",
+      "link": "https://www.ansa.it/canale_scienza/notizie/frontiere/2026/12/16/lia-scova-centinaia-di-studi-scientifici-anomali-coinvolto-anche-un-nobel_1eed53e6-3fa6-4eb2-b5f3-a496249f9fb7.html"
+    },
+    {
+      "title": "Bianca Balti: 'La vita non ha fatto che stupirmi, ho scoperto di avere l'Adhd'",
+      "summary": "Si racconta a Vanity Fair: \"Per la prima volta sono riuscita a perdonare il mio passato\"",
+      "link": "https://www.ansa.it/canale_lifestyle/notizie/people/2026/12/15/bianca-balti-la-vita-non-ha-fatto-che-stupirmi-ho-scoperto-di-avere-ladhd_eb6daa3e-bf62-41d1-99f0-ed4693388a51.html"
+    }
+  ],
+  "horoscopes": [
+    {
+      "sign": "Ariete",
+      "symbol": "♈",
+      "dates": "21 Mar - 19 Apr",
+      "text": "Creatività alle stelle: ascolta buona musica, condividi le tue idee e lasciati ispirare.",
+      "amore": 5,
+      "lavoro": 5,
+      "fortuna": 5
+    },
+    {
+      "sign": "Toro",
+      "symbol": "♉",
+      "dates": "20 Apr - 20 Mag",
+      "text": "Dialogo favorito in famiglia e in amore: una parola sincera chiarisce ogni dubbio.",
+      "amore": 3,
+      "lavoro": 5,
+      "fortuna": 3
+    },
+    {
+      "sign": "Gemelli",
+      "symbol": "♊",
+      "dates": "21 Mag - 20 Giu",
+      "text": "Giornata brillante per iniziative personali e contatti con l'Italia: una chiamata inattesa porta buonumore.",
+      "amore": 4,
+      "lavoro": 4,
+      "fortuna": 5
+    },
+    {
+      "sign": "Cancro",
+      "symbol": "♋",
+      "dates": "21 Giu - 22 Lug",
+      "text": "Creatività alle stelle: ascolta buona musica, condividi le tue idee e lasciati ispirare.",
+      "amore": 5,
+      "lavoro": 4,
+      "fortuna": 5
+    },
+    {
+      "sign": "Leone",
+      "symbol": "♌",
+      "dates": "23 Lug - 22 Ago",
+      "text": "Creatività alle stelle: ascolta buona musica, condividi le tue idee e lasciati ispirare.",
+      "amore": 4,
+      "lavoro": 4,
+      "fortuna": 5
+    },
+    {
+      "sign": "Vergine",
+      "symbol": "♍",
+      "dates": "23 Ago - 22 Set",
+      "text": "Piccole soddisfazioni economiche o lavorative: mantieni la rotta senza farti distrarre.",
+      "amore": 4,
+      "lavoro": 4,
+      "fortuna": 3
+    },
+    {
+      "sign": "Bilancia",
+      "symbol": "♎",
+      "dates": "23 Set - 22 Ott",
+      "text": "Desiderio di movimento e novità: ottimo giorno per organizzare un viaggio o un nuovo inizio.",
+      "amore": 5,
+      "lavoro": 3,
+      "fortuna": 4
+    },
+    {
+      "sign": "Scorpione",
+      "symbol": "♏",
+      "dates": "23 Ott - 21 Nov",
+      "text": "Opportunità interessanti all'orizzonte: una notizia dall'estero o un incontro apre una nuova strada.",
+      "amore": 5,
+      "lavoro": 4,
+      "fortuna": 5
+    },
+    {
+      "sign": "Sagittario",
+      "symbol": "♐",
+      "dates": "22 Nov - 21 Dic",
+      "text": "Ottimo momento per fare ordine nei piani della settimana: determinazione e calma ti premiano.",
+      "amore": 5,
+      "lavoro": 5,
+      "fortuna": 4
+    },
+    {
+      "sign": "Capricorno",
+      "symbol": "♑",
+      "dates": "22 Dic - 19 Gen",
+      "text": "Concentrazione al top: porti a termine un impegno importante con grande sicurezza.",
+      "amore": 3,
+      "lavoro": 3,
+      "fortuna": 5
+    },
+    {
+      "sign": "Acquario",
+      "symbol": "♒",
+      "dates": "20 Gen - 18 Feb",
+      "text": "Piccole soddisfazioni economiche o lavorative: mantieni la rotta senza farti distrarre.",
+      "amore": 5,
+      "lavoro": 4,
+      "fortuna": 5
+    },
+    {
+      "sign": "Pesci",
+      "symbol": "♓",
+      "dates": "19 Feb - 20 Mar",
+      "text": "Clima sereno negli affetti: dedica tempo alle persone care, anche a distanza, e concediti una pausa.",
+      "amore": 3,
+      "lavoro": 4,
+      "fortuna": 4
+    }
+  ]
+}
