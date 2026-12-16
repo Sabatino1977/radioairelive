@@ -81,7 +81,7 @@ def fetch_tg_news(limit=5):
                 l_el = el.find("link")
                 if t_el is None or not t_el.text:
                     continue
-                title = re.sub(r"\s+", " ", t_el.text).strip()
+                title = re.sub(r"\s+", " ", t_el.text).strip().rstrip(".,;:")
                 if title in seen or len(title) < 12:
                     continue
                 seen.add(title)
@@ -89,8 +89,17 @@ def fetch_tg_news(limit=5):
                 if d_el is not None and d_el.text:
                     desc = BeautifulSoup(d_el.text, "html.parser").get_text(" ", strip=True)
                     desc = re.sub(r"\s+", " ", desc).strip()
-                if len(desc) > 220:
-                    desc = desc[:215].rsplit(" ", 1)[0].rstrip(".,;: ") + "."
+                    desc = re.sub(r"\s*\(ANSA\)\s*[-–]?\s*", "", desc, flags=re.I).strip()
+                    # Cut cleanly at last sentence-ending punctuation if too long
+                    if len(desc) > 220:
+                        cut = desc[:220]
+                        last_dot = max(cut.rfind("."), cut.rfind("!"), cut.rfind("?"))
+                        desc = cut[:last_dot + 1] if last_dot > 60 else cut.rsplit(" ", 1)[0].rstrip(".,;: ") + "."
+                    elif desc and desc[-1] not in ".!?":
+                        desc = desc.rstrip(".,;: ") + "."
+                # Avoid repeating title verbatim in summary
+                if desc and title.lower()[:30] in desc.lower()[:45]:
+                    desc = ""
                 items.append({
                     "title": title,
                     "summary": desc,
@@ -131,8 +140,8 @@ def get_mp3_duration(path, fallback=45):
         return fallback
 
 
-async def synthesize_mp3(text, voice, out_path):
-    communicate = edge_tts.Communicate(text, voice)
+async def synthesize_mp3(text, voice, out_path, rate="+0%"):
+    communicate = edge_tts.Communicate(text, voice, rate=rate)
     await communicate.save(out_path)
 
 
@@ -194,15 +203,24 @@ def main():
     horoscopes = build_daily_horoscope(date_iso)
 
     tg_lines = [
-        f"Radio AIRE Live, Telegiornale Flash di oggi {date_it}. Un saluto a tutti gli italiani nel mondo.",
+        f"Radio AIRE Live, Telegiornale Flash di oggi {date_it}. Un saluto a tutti gli italiani nel mondo...",
     ]
-    for i, item in enumerate(tg_items, 1):
-        line = f"Notizia numero {i}: {item['title']}."
+    transitions = [
+        "Iniziamo con questa notizia:",
+        "Passiamo ora a un altro aggiornamento:",
+        "E ancora:",
+        "Proseguiamo:",
+        "In chiusura:",
+    ]
+    for i, item in enumerate(tg_items):
+        intro = transitions[i] if i < len(transitions) else "Inoltre:"
+        line = f"\n\n{intro} {item['title']}."
         if item["summary"]:
             line += f" {item['summary']}"
+        line += " ..."
         tg_lines.append(line)
-    tg_lines.append("È tutto per questa edizione del Telegiornale di Radio AIRE Live. Buon ascolto con la nostra musica!")
-    tg_script = " ".join(tg_lines)
+    tg_lines.append("\n\nÈ tutto per questa edizione del Telegiornale di Radio AIRE Live. Buon proseguimento d'ascolto con la nostra musica!")
+    tg_script = "\n".join(tg_lines)
 
     oro_lines = [
         f"Oroscopo del giorno di Radio AIRE Live per oggi {date_it}.",
@@ -215,7 +233,7 @@ def main():
     tg_mp3 = os.path.join(AUDIO_DIR, "tg.mp3")
     oro_mp3 = os.path.join(AUDIO_DIR, "oroscopo.mp3")
 
-    asyncio.run(synthesize_mp3(tg_script, "it-IT-DiegoNeural", tg_mp3))
+    asyncio.run(synthesize_mp3(tg_script, "it-IT-DiegoNeural", tg_mp3, rate="-7%"))
     asyncio.run(synthesize_mp3(oro_script, "it-IT-ElsaNeural", oro_mp3))
 
     tg_dur = get_mp3_duration(tg_mp3, 55)

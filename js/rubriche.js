@@ -53,9 +53,9 @@
     if (tgListEl && Array.isArray(data.tg_items)) {
       tgListEl.innerHTML = data.tg_items
         .map(
-          (item, idx) => `
+          (item) => `
           <li class="tg-item">
-            <div class="tg-item-title">${idx + 1}. ${item.title}</div>
+            <div class="tg-item-title">${item.title}</div>
             ${item.summary ? `<div class="tg-item-summary">${item.summary}</div>` : ""}
           </li>
         `
