@@ -60,6 +60,13 @@ window.RADIO_PLAYLIST = [
     duration: 7
   },
   {
+    title: "Digital Recipe — Web & SEO",
+    artist: "Spot • digitalrecipe.ie",
+    tag: "Spot",
+    src: "audio/promo_digitalrecipe.mp3",
+    duration: 30
+  },
+  {
     title: "Un Attimo alla Volta (Luce e Ombra)",
     artist: "Radio AIRE Live • AI Original",
     tag: "Italiano • Indie AI",
@@ -121,6 +128,13 @@ window.RADIO_PLAYLIST = [
     tag: "Jingle",
     src: "audio/jingle_quattro.mp3",
     duration: 7
+  },
+  {
+    title: "Digital Recipe — Web & SEO",
+    artist: "Spot • digitalrecipe.ie",
+    tag: "Spot",
+    src: "audio/promo_digitalrecipe.mp3",
+    duration: 30
   },
   {
     title: "Solo un Brutto Sogno",

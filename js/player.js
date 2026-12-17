@@ -60,7 +60,10 @@
   }
 
   function getCrossfadeSeconds(fromTrack, toTrack) {
-    if ((fromTrack && fromTrack.tag === "Jingle") || (toTrack && toTrack.tag === "Jingle")) {
+    if (
+      (fromTrack && (fromTrack.tag === "Jingle" || fromTrack.tag === "Spot")) ||
+      (toTrack && (toTrack.tag === "Jingle" || toTrack.tag === "Spot"))
+    ) {
       return JINGLE_FADE_SEC;
     }
     return SONG_FADE_SEC;
@@ -89,7 +92,7 @@
   function renderPlaylistGrid(activeIndex) {
     if (!playlistGridEl || !playlist.length) return;
     playlistGridEl.innerHTML = playlist
-      .filter((t) => t.tag !== "Jingle")
+      .filter((t) => t.tag !== "Jingle" && t.tag !== "Spot")
       .map((t) => {
         const realIdx = playlist.indexOf(t);
         const activeClass = realIdx === activeIndex ? " is-active" : "";
