@@ -413,8 +413,10 @@
     ? window.crypto.randomUUID()
     : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 
+  let lastHeartbeatAt = 0;
   function sendListenerHeartbeat() {
     if (!listenersCountEl) return;
+    lastHeartbeatAt = Date.now();
     const url = `/api/listeners?id=${encodeURIComponent(sessionId)}&playing=${isPlaying ? "1" : "0"}`;
     window.fetch(url, { method: "POST" })
       .then((res) => (res.ok ? res.json() : null))
@@ -425,6 +427,14 @@
       })
       .catch(() => {});
   }
+
+  [deckA, deckB].forEach((deck) => {
+    deck.addEventListener("timeupdate", () => {
+      if (isPlaying && Date.now() - lastHeartbeatAt > 20000) {
+        sendListenerHeartbeat();
+      }
+    });
+  });
 
   sendListenerHeartbeat();
   window.setInterval(sendListenerHeartbeat, 20000);

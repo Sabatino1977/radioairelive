@@ -8,7 +8,7 @@ export class ListenerCounter extends DurableObject {
 
   prune(now) {
     for (const [id, info] of this.sessions.entries()) {
-      if (now - info.lastSeen > 45000) {
+      if (now - info.lastSeen > 150000) {
         this.sessions.delete(id);
       }
     }
