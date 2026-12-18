@@ -165,6 +165,13 @@ window.RADIO_PLAYLIST = [
     duration: 172
   },
   {
+    title: "Volvamos a Hacer el Amor",
+    artist: "Radio AIRE Live • AI Original",
+    tag: "Español • Romantic Pop AI",
+    src: "audio/Volvamos a Hacer el Amor.mp3",
+    duration: 177
+  },
+  {
     title: "Radio AIRE Live — Jingle 5",
     artist: "Station ID",
     tag: "Jingle",
