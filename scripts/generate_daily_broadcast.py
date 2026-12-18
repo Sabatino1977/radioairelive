@@ -2,6 +2,7 @@ import asyncio
 import hashlib
 import json
 import os
+import random
 import re
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
@@ -54,6 +55,18 @@ HOROSCOPE_TEMPLATES = [
     "Concentrazione al top: porti a termine un impegno importante con grande sicurezza.",
     "Atmosfera leggera e socievole: le connessioni con la community ti regalano nuovi spunti.",
     "Intuizione profonda e sensibilità: segui ciò che ti fa stare bene e ricarica le batterie.",
+    "Fascino e carisma in primo piano: oggi riesci a convincere chi ti ascolta con naturalezza.",
+    "Equilibrio interiore ritrovato: una passeggiata o un momento di relax rimette tutto in prospettiva.",
+    "Notizie positive sul fronte professionale: un impegno passato inizia a dare i suoi frutti.",
+    "Voglia di casa e tradizioni: un piatto italiano o una videochiamata scalda il cuore.",
+    "Spirito pratico vincente: risolvi con rapidità una questione che rimandavi da giorni.",
+    "Nuove amicizie all'estero si rafforzano: accetta un invito senza esitare.",
+    "Momento ideale per imparare qualcosa di nuovo o pianificare un obiettivo per il nuovo anno.",
+    "Pazienza e diplomazia saranno le tue armi migliori per gestire una piccola sfida quotidiana.",
+    "Sorpresa romantica o complicità speciale in arrivo nella seconda parte della giornata.",
+    "Ottima forma fisica e mentale: sfrutta questo slancio per dedicarti alle tue passioni.",
+    "Chiarezza nelle scelte finanziarie: un consiglio fidato ti aiuta a fare la mossa giusta.",
+    "Sogni ambiziosi prendono forma concreta: fai il primo passo con entusiasmo e fiducia.",
 ]
 
 MONTHS_IT = [
@@ -148,22 +161,20 @@ def fetch_tg_news(limit=5):
 
 
 def build_daily_horoscope(date_str):
-    """Builds deterministic daily horoscope for all 12 zodiac signs."""
+    """Builds deterministic daily horoscope for all 12 zodiac signs with guaranteed zero duplicates."""
+    rng = random.Random(date_str)
+    daily_pool = rng.sample(HOROSCOPE_TEMPLATES, len(ZODIAC_SIGNS))
     results = []
     for idx, (name, symbol, dates) in enumerate(ZODIAC_SIGNS):
         h = int(hashlib.md5(f"{date_str}:{name}".encode("utf-8")).hexdigest()[:8], 16)
-        text = HOROSCOPE_TEMPLATES[(h + idx) % len(HOROSCOPE_TEMPLATES)]
-        amore = 3 + (h % 3)
-        lavoro = 3 + ((h >> 3) % 3)
-        fortuna = 3 + ((h >> 6) % 3)
         results.append({
             "sign": name,
             "symbol": symbol,
             "dates": dates,
-            "text": text,
-            "amore": amore,
-            "lavoro": lavoro,
-            "fortuna": fortuna,
+            "text": daily_pool[idx],
+            "amore": 3 + (h % 3),
+            "lavoro": 3 + ((h >> 3) % 3),
+            "fortuna": 3 + ((h >> 6) % 3),
         })
     return results
 
