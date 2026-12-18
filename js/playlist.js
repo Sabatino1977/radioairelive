@@ -1,6 +1,6 @@
 /**
  * Scaletta completa di Radio AIRE Live (radioairelive.com)
- * 17 brani AI originali + 5 jingle di stazione intercalati con durate reali in secondi.
+ * 18 brani AI originali + 5 jingle di stazione + 2 spot intercalati con durate reali in secondi.
  */
 window.RADIO_PLAYLIST = [
   {
@@ -46,25 +46,18 @@ window.RADIO_PLAYLIST = [
     duration: 156
   },
   {
-    title: "Light the Night",
-    artist: "Radio AIRE Live • AI Original",
-    tag: "English • Dance AI",
-    src: "audio/Light the Night.mp3",
-    duration: 181
-  },
-  {
-    title: "Radio AIRE Live — Jingle 2",
-    artist: "Station ID",
-    tag: "Jingle",
-    src: "audio/jingle_due.mp3",
-    duration: 7
-  },
-  {
     title: "Digital Recipe — Web & SEO",
     artist: "Spot • digitalrecipe.ie",
     tag: "Spot",
     src: "audio/promo_digitalrecipe.mp3",
     duration: 30
+  },
+  {
+    title: "Light the Night",
+    artist: "Radio AIRE Live • AI Original",
+    tag: "English • Dance AI",
+    src: "audio/Light the Night.mp3",
+    duration: 181
   },
   {
     title: "Un Attimo alla Volta (Luce e Ombra)",
@@ -81,6 +74,13 @@ window.RADIO_PLAYLIST = [
     duration: 183
   },
   {
+    title: "Radio AIRE Live — Jingle 2",
+    artist: "Station ID",
+    tag: "Jingle",
+    src: "audio/jingle_due.mp3",
+    duration: 7
+  },
+  {
     title: "Ritmo Violento",
     artist: "Radio AIRE Live • AI Original",
     tag: "Italiano • Urban AI",
@@ -88,18 +88,18 @@ window.RADIO_PLAYLIST = [
     duration: 173
   },
   {
-    title: "Radio AIRE Live — Jingle 3",
-    artist: "Station ID",
-    tag: "Jingle",
-    src: "audio/jingle_tre.mp3",
-    duration: 7
-  },
-  {
     title: "Neon Horizon",
     artist: "Radio AIRE Live • AI Original",
     tag: "Strumentale • Ambient AI",
     src: "audio/Neon Horizon.mp3",
     duration: 162
+  },
+  {
+    title: "Radio AIRE Live — Jingle 3",
+    artist: "Station ID",
+    tag: "Jingle",
+    src: "audio/jingle_tre.mp3",
+    duration: 7
   },
   {
     title: "Ciao Nonnina Mia",
@@ -123,13 +123,6 @@ window.RADIO_PLAYLIST = [
     duration: 181
   },
   {
-    title: "Radio AIRE Live — Jingle 4",
-    artist: "Station ID",
-    tag: "Jingle",
-    src: "audio/jingle_quattro.mp3",
-    duration: 7
-  },
-  {
     title: "Digital Recipe — Web & SEO",
     artist: "Spot • digitalrecipe.ie",
     tag: "Spot",
@@ -149,6 +142,13 @@ window.RADIO_PLAYLIST = [
     tag: "Strumentale • Synth AI",
     src: "audio/Extended Intro Cover.mp3",
     duration: 178
+  },
+  {
+    title: "Radio AIRE Live — Jingle 4",
+    artist: "Station ID",
+    tag: "Jingle",
+    src: "audio/jingle_quattro.mp3",
+    duration: 7
   },
   {
     title: "Un Attimo alla Volta (Paura e Sogno)",
