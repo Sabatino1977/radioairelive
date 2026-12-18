@@ -3,7 +3,19 @@ import { DurableObject } from "cloudflare:workers";
 export class ListenerCounter extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
+    this.ctx = ctx;
     this.sessions = new Map();
+    this.stats = {
+      totalPlays: 0,
+      todayPlays: 0,
+      todayDate: new Date().toISOString().slice(0, 10),
+      peakListeners: 0,
+      lastPlayAt: null
+    };
+    this.ctx.blockConcurrencyWhile(async () => {
+      const saved = await this.ctx.storage.get("stats");
+      if (saved) this.stats = { ...this.stats, ...saved };
+    });
   }
 
   prune(now) {
@@ -17,7 +29,16 @@ export class ListenerCounter extends DurableObject {
   async fetch(request) {
     const url = new URL(request.url);
     const now = Date.now();
+    const todayStr = new Date(now).toISOString().slice(0, 10);
     this.prune(now);
+
+    if (this.stats.todayDate !== todayStr) {
+      this.stats.todayDate = todayStr;
+      this.stats.todayPlays = 0;
+      await this.ctx.storage.put("stats", this.stats);
+    }
+
+    let statsChanged = false;
 
     if (request.method === "POST") {
       const id = (url.searchParams.get("id") || "").slice(0, 64);
@@ -28,7 +49,16 @@ export class ListenerCounter extends DurableObject {
         if (leave) {
           this.sessions.delete(id);
         } else {
-          this.sessions.set(id, { lastSeen: now, playing });
+          const prev = this.sessions.get(id);
+          let countedPlay = prev ? Boolean(prev.countedPlay) : false;
+          if (playing && !countedPlay) {
+            countedPlay = true;
+            this.stats.totalPlays += 1;
+            this.stats.todayPlays += 1;
+            this.stats.lastPlayAt = new Date(now).toISOString();
+            statsChanged = true;
+          }
+          this.sessions.set(id, { lastSeen: now, playing, countedPlay });
         }
       }
     }
@@ -38,8 +68,24 @@ export class ListenerCounter extends DurableObject {
       if (info.playing) listening += 1;
     }
 
+    if (listening > this.stats.peakListeners) {
+      this.stats.peakListeners = listening;
+      statsChanged = true;
+    }
+
+    if (statsChanged) {
+      await this.ctx.storage.put("stats", this.stats);
+    }
+
     return Response.json(
-      { listening, online: this.sessions.size },
+      {
+        listening,
+        online: this.sessions.size,
+        todayPlays: this.stats.todayPlays,
+        totalPlays: this.stats.totalPlays,
+        peakListeners: this.stats.peakListeners,
+        lastPlayAt: this.stats.lastPlayAt
+      },
       { headers: { "Cache-Control": "no-store" } }
     );
   }
