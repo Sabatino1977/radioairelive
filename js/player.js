@@ -26,8 +26,7 @@
   const noticeEl = document.getElementById("player-notice");
   const listenersCountEl = document.getElementById("listeners-count");
 
-  const SONG_FADE_SEC = 3.5;
-  const JINGLE_FADE_SEC = 0.8;
+  const SONG_FADE_SEC = 3;
 
   let activeDeck = deckA;
   let idleDeck = deckB;
@@ -64,7 +63,7 @@
       (fromTrack && (fromTrack.tag === "Jingle" || fromTrack.tag === "Spot")) ||
       (toTrack && (toTrack.tag === "Jingle" || toTrack.tag === "Spot"))
     ) {
-      return JINGLE_FADE_SEC;
+      return 0;
     }
     return SONG_FADE_SEC;
   }
@@ -160,6 +159,7 @@
     const currentTrack = playlist[currentIndex];
     const nextTrack = playlist[nextIndex];
     const fadeSec = getCrossfadeSeconds(currentTrack, nextTrack);
+    if (fadeSec <= 0) return;
 
     isCrossfading = true;
     const outgoing = activeDeck;
@@ -249,7 +249,7 @@
       const nextTrack = playlist[(currentIndex + 1) % playlist.length];
       const fadeSec = getCrossfadeSeconds(track, nextTrack);
       const remaining = duration - elapsed;
-      if (remaining <= fadeSec && remaining > 0.15) {
+      if (fadeSec > 0 && remaining <= fadeSec && remaining > 0.15) {
         crossfadeToNext();
       }
     }
