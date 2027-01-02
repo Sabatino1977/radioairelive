@@ -55,29 +55,33 @@ export class ListenerCounter extends DurableObject {
     let adminNotified = false;
     let autoReplySent = false;
 
+    const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(submission.artistEmail || "");
+
     try {
+      const adminPayload = {
+        from: fromAddress,
+        to: ["info@radioairelive.com", "alibertisabatino@hotmail.it"],
+        subject: `[Nuovo Brano AI] ${submission.trackTitle} — ${submission.artistName} (${submission.id})`,
+        text:
+          `Nuova candidatura ricevuta su Radio AIRE Live\n\n` +
+          `ID: ${submission.id}\n` +
+          `Data (UTC): ${submission.submittedAt}\n` +
+          `Artista: ${submission.artistName}\n` +
+          `Email: ${submission.artistEmail}\n` +
+          `Città/Paese: ${submission.artistCity}\n` +
+          `Titolo brano: ${submission.trackTitle}\n` +
+          `Lingua: ${submission.trackLanguage}\n` +
+          `Piattaforma AI: ${submission.aiTool}\n` +
+          (submission.fileName ? `File caricato: ${submission.fileName} (${Math.round((submission.fileSize || 0) / 1024)} KB)\n` : "") +
+          `Link audio / Download: ${submission.trackUrl}\n\n` +
+          `Liberatoria (${submission.liberatoriaVersion}): ACCETTATA.`
+      };
+      if (emailValid) adminPayload.reply_to = submission.artistEmail;
+
       const adminRes = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers,
-        body: JSON.stringify({
-          from: fromAddress,
-          to: ["info@radioairelive.com", "alibertisabatino@hotmail.it"],
-          reply_to: submission.artistEmail,
-          subject: `[Nuovo Brano AI] ${submission.trackTitle} — ${submission.artistName} (${submission.id})`,
-          text:
-            `Nuova candidatura ricevuta su Radio AIRE Live\n\n` +
-            `ID: ${submission.id}\n` +
-            `Data (UTC): ${submission.submittedAt}\n` +
-            `Artista: ${submission.artistName}\n` +
-            `Email: ${submission.artistEmail}\n` +
-            `Città/Paese: ${submission.artistCity}\n` +
-            `Titolo brano: ${submission.trackTitle}\n` +
-            `Lingua: ${submission.trackLanguage}\n` +
-            `Piattaforma AI: ${submission.aiTool}\n` +
-            (submission.fileName ? `File caricato: ${submission.fileName} (${Math.round((submission.fileSize || 0) / 1024)} KB)\n` : "") +
-            `Link audio / Download: ${submission.trackUrl}\n\n` +
-            `Liberatoria (${submission.liberatoriaVersion}): ACCETTATA.`
-        })
+        body: JSON.stringify(adminPayload)
       });
       adminNotified = adminRes.ok;
     } catch (_) {}
@@ -234,6 +238,13 @@ export class ListenerCounter extends DurableObject {
       if (!artistName || !artistEmail || !trackLanguage || !trackTitle || !aiTool) {
         return Response.json(
           { ok: false, error: "Compila tutti i campi obbligatori contrassegnati con *." },
+          { status: 400 }
+        );
+      }
+
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(artistEmail)) {
+        return Response.json(
+          { ok: false, error: "Inserisci un indirizzo email valido (es. nome@esempio.com)." },
           { status: 400 }
         );
       }

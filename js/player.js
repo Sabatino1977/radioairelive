@@ -472,6 +472,12 @@
         return;
       }
 
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(artistEmail)) {
+        feedback.textContent = "Inserisci un indirizzo email valido (es. nome@esempio.com).";
+        feedback.classList.add("is-error");
+        return;
+      }
+
       if (!trackFile && !trackUrl) {
         feedback.textContent = "Carica un file audio dal dispositivo oppure incolla un link (Google Drive, Dropbox, ecc.).";
         feedback.classList.add("is-error");
