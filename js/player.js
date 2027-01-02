@@ -463,16 +463,29 @@
       const trackTitle = form.track_title.value.trim();
       const aiTool = form.ai_tool.value;
       const trackUrl = form.track_url.value.trim();
+      const trackFile = form.track_file && form.track_file.files ? form.track_file.files[0] : null;
       const consent = form.release_consent.checked;
 
-      if (!artistName || !artistEmail || !trackLanguage || !trackTitle || !aiTool || !trackUrl) {
+      if (!artistName || !artistEmail || !trackLanguage || !trackTitle || !aiTool) {
         feedback.textContent = "Compila tutti i campi obbligatori contrassegnati con *.";
         feedback.classList.add("is-error");
         return;
       }
 
-      if (!/^https?:\/\/\S+$/i.test(trackUrl)) {
+      if (!trackFile && !trackUrl) {
+        feedback.textContent = "Carica un file audio dal dispositivo oppure incolla un link (Google Drive, Dropbox, ecc.).";
+        feedback.classList.add("is-error");
+        return;
+      }
+
+      if (!trackFile && !/^https?:\/\/\S+$/i.test(trackUrl)) {
         feedback.textContent = "Inserisci un link valido al file audio (che inizi con http:// o https://).";
+        feedback.classList.add("is-error");
+        return;
+      }
+
+      if (trackFile && trackFile.size > 15 * 1024 * 1024) {
+        feedback.textContent = "Il file supera i 15 MB massimi consentiti. Carica un MP3 più leggero o usa un link Google Drive.";
         feedback.classList.add("is-error");
         return;
       }
@@ -487,23 +500,26 @@
       const originalBtnText = submitBtn ? submitBtn.textContent : "";
       if (submitBtn) {
         submitBtn.disabled = true;
-        submitBtn.textContent = "Invio in corso...";
+        submitBtn.textContent = trackFile ? "Caricamento file in corso..." : "Invio in corso...";
       }
 
       try {
+        const fd = new FormData();
+        fd.append("artistName", artistName);
+        fd.append("artistEmail", artistEmail);
+        fd.append("artistCity", artistCity);
+        fd.append("trackLanguage", trackLanguage);
+        fd.append("trackTitle", trackTitle);
+        fd.append("aiTool", aiTool);
+        fd.append("trackUrl", trackUrl);
+        fd.append("consent", consent ? "true" : "false");
+        if (trackFile) {
+          fd.append("trackFile", trackFile);
+        }
+
         const res = await fetch("/api/submissions", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            artistName,
-            artistEmail,
-            artistCity,
-            trackLanguage,
-            trackTitle,
-            aiTool,
-            trackUrl,
-            consent
-          })
+          body: fd
         });
         const data = await res.json().catch(() => ({}));
 

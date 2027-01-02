@@ -404,8 +404,13 @@
           </div>
 
           <div class="form-group">
-            <label for="track-url">Link al file audio (MP3/WAV) *</label>
-            <input type="url" id="track-url" name="track_url" placeholder="https://drive.google.com/..." required />
+            <label for="track-file">Carica file audio (MP3/WAV, max 15 MB)</label>
+            <input type="file" id="track-file" name="track_file" accept=".mp3,.wav,.m4a,.ogg,audio/*" />
+          </div>
+
+          <div class="form-group">
+            <label for="track-url">Oppure incolla il link al file audio (Google Drive, Dropbox, ecc.)</label>
+            <input type="url" id="track-url" name="track_url" placeholder="https://drive.google.com/..." />
           </div>
 
           <div class="form-group checkbox-group">
@@ -471,7 +476,7 @@
   </footer>
 
   <script src="js/playlist.js?v=9"></script>
-  <script src="js/player.js?v=10"></script>
+  <script src="js/player.js?v=11"></script>
   <script src="js/rubriche.js?v=3"></script>
 </body>
 </html>

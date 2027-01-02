@@ -1,5 +1,8 @@
 import { DurableObject } from "cloudflare:workers";
 
+const CHUNK_SIZE = 524288; // 512 KB
+const MAX_FILE_BYTES = 15 * 1024 * 1024; // 15 MB
+
 function escapeHtml(str) {
   return String(str || "")
     .replace(/&/g, "&amp;")
@@ -35,6 +38,10 @@ export class ListenerCounter extends DurableObject {
     }
   }
 
+  getAdminToken() {
+    return (this.env && this.env.ADMIN_TOKEN) || "aire2026";
+  }
+
   async sendResendEmails(submission) {
     const apiKey = this.env && this.env.RESEND_API_KEY;
     if (!apiKey) return { adminNotified: false, autoReplySent: false };
@@ -67,7 +74,8 @@ export class ListenerCounter extends DurableObject {
             `Titolo brano: ${submission.trackTitle}\n` +
             `Lingua: ${submission.trackLanguage}\n` +
             `Piattaforma AI: ${submission.aiTool}\n` +
-            `Link audio: ${submission.trackUrl}\n\n` +
+            (submission.fileName ? `File caricato: ${submission.fileName} (${Math.round((submission.fileSize || 0) / 1024)} KB)\n` : "") +
+            `Link audio / Download: ${submission.trackUrl}\n\n` +
             `Liberatoria (${submission.liberatoriaVersion}): ACCETTATA.`
         })
       });
@@ -101,11 +109,47 @@ export class ListenerCounter extends DurableObject {
     return { adminNotified, autoReplySent };
   }
 
+  async handleFileDownload(url) {
+    const token = url.searchParams.get("token") || "";
+    if (token !== this.getAdminToken()) {
+      return new Response("Unauthorized", { status: 401 });
+    }
+    const id = url.pathname.replace("/api/submissions/file/", "").replace(/[^A-Za-z0-9_-]/g, "");
+    if (!id) return new Response("Not found", { status: 404 });
+
+    const meta = await this.ctx.storage.get(`filemeta:${id}`);
+    if (!meta) return new Response("File non trovato", { status: 404 });
+
+    const safeName = String(meta.name || `${id}.mp3`).replace(/["\r\n]/g, "_");
+    const storage = this.ctx.storage;
+    const stream = new ReadableStream({
+      async start(controller) {
+        for (let i = 0; i < meta.chunks; i++) {
+          const chunk = await storage.get(`file:${id}:${i}`);
+          if (!chunk) {
+            controller.error(new Error("Chunk missing"));
+            return;
+          }
+          controller.enqueue(new Uint8Array(chunk));
+        }
+        controller.close();
+      }
+    });
+
+    return new Response(stream, {
+      headers: {
+        "Content-Type": meta.type || "audio/mpeg",
+        "Content-Length": String(meta.size),
+        "Content-Disposition": `attachment; filename="${safeName}"`,
+        "Cache-Control": "no-store"
+      }
+    });
+  }
+
   async handleSubmissions(request, url, now) {
     if (request.method === "GET") {
-      const expectedToken = (this.env && this.env.ADMIN_TOKEN) || "aire2026";
       const token = url.searchParams.get("token") || "";
-      if (token !== expectedToken) {
+      if (token !== this.getAdminToken()) {
         return Response.json({ error: "Unauthorized" }, { status: 401 });
       }
       const submissions = (await this.ctx.storage.get("submissions")) || [];
@@ -116,7 +160,7 @@ export class ListenerCounter extends DurableObject {
               <td><code>${escapeHtml(s.id)}</code><br><small>${escapeHtml(s.submittedAt)}</small></td>
               <td><strong>${escapeHtml(s.trackTitle)}</strong><br><small>${escapeHtml(s.trackLanguage)} • ${escapeHtml(s.aiTool)}</small></td>
               <td>${escapeHtml(s.artistName)}<br><small>${escapeHtml(s.artistEmail)} • ${escapeHtml(s.artistCity)}</small></td>
-              <td><a href="${escapeHtml(s.trackUrl)}" target="_blank" rel="noopener noreferrer">Apri audio</a></td>
+              <td><a href="${escapeHtml(s.trackUrl)}" target="_blank" rel="noopener noreferrer">${s.fileName ? `Scarica ${escapeHtml(s.fileName)}` : "Apri audio"}</a></td>
               <td>Sì (${escapeHtml(s.liberatoriaVersion)})</td>
             </tr>`
           )
@@ -127,7 +171,7 @@ export class ListenerCounter extends DurableObject {
           th,td{padding:12px;border-bottom:1px solid #1f2937;text-align:left;vertical-align:top}
           th{background:#1e293b;color:#38bdf8}a{color:#34d399}code{color:#fbbf24}</style></head>
           <body><h1>Brani ricevuti su Radio AIRE Live (${submissions.length})</h1>
-          <table><thead><tr><th>ID / Data UTC</th><th>Brano</th><th>Artista</th><th>Link Audio</th><th>Liberatoria</th></tr></thead>
+          <table><thead><tr><th>ID / Data UTC</th><th>Brano</th><th>Artista</th><th>Audio / Download</th><th>Liberatoria</th></tr></thead>
           <tbody>${rows || "<tr><td colspan='5'>Nessun brano ricevuto finora.</td></tr>"}</tbody></table></body></html>`;
         return new Response(html, {
           headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" }
@@ -140,32 +184,77 @@ export class ListenerCounter extends DurableObject {
     }
 
     if (request.method === "POST") {
-      let body;
-      try {
-        body = await request.json();
-      } catch (_) {
-        return Response.json({ ok: false, error: "Richiesta non valida." }, { status: 400 });
+      const contentType = request.headers.get("content-type") || "";
+      let artistName = "";
+      let artistEmail = "";
+      let artistCity = "Non specificato";
+      let trackLanguage = "";
+      let trackTitle = "";
+      let aiTool = "";
+      let trackUrl = "";
+      let consent = false;
+      let uploadedFile = null;
+
+      if (contentType.includes("multipart/form-data")) {
+        let fd;
+        try {
+          fd = await request.formData();
+        } catch (_) {
+          return Response.json({ ok: false, error: "Errore nella lettura del modulo." }, { status: 400 });
+        }
+        artistName = String(fd.get("artistName") || "").trim().slice(0, 120);
+        artistEmail = String(fd.get("artistEmail") || "").trim().slice(0, 160);
+        artistCity = String(fd.get("artistCity") || "").trim().slice(0, 120) || "Non specificato";
+        trackLanguage = String(fd.get("trackLanguage") || "").trim().slice(0, 80);
+        trackTitle = String(fd.get("trackTitle") || "").trim().slice(0, 160);
+        aiTool = String(fd.get("aiTool") || "").trim().slice(0, 120);
+        trackUrl = String(fd.get("trackUrl") || "").trim().slice(0, 500);
+        consent = fd.get("consent") === "true" || fd.get("consent") === "1" || fd.get("consent") === "on";
+        const f = fd.get("trackFile");
+        if (f && typeof f === "object" && typeof f.arrayBuffer === "function" && f.size > 0) {
+          uploadedFile = f;
+        }
+      } else {
+        let body;
+        try {
+          body = await request.json();
+        } catch (_) {
+          return Response.json({ ok: false, error: "Richiesta non valida." }, { status: 400 });
+        }
+        artistName = String(body.artistName || "").trim().slice(0, 120);
+        artistEmail = String(body.artistEmail || "").trim().slice(0, 160);
+        artistCity = String(body.artistCity || "").trim().slice(0, 120) || "Non specificato";
+        trackLanguage = String(body.trackLanguage || "").trim().slice(0, 80);
+        trackTitle = String(body.trackTitle || "").trim().slice(0, 160);
+        aiTool = String(body.aiTool || "").trim().slice(0, 120);
+        trackUrl = String(body.trackUrl || "").trim().slice(0, 500);
+        consent = Boolean(body.consent);
       }
 
-      const artistName = String(body.artistName || "").trim().slice(0, 120);
-      const artistEmail = String(body.artistEmail || "").trim().slice(0, 160);
-      const artistCity = String(body.artistCity || "").trim().slice(0, 120) || "Non specificato";
-      const trackLanguage = String(body.trackLanguage || "").trim().slice(0, 80);
-      const trackTitle = String(body.trackTitle || "").trim().slice(0, 160);
-      const aiTool = String(body.aiTool || "").trim().slice(0, 120);
-      const trackUrl = String(body.trackUrl || "").trim().slice(0, 500);
-      const consent = Boolean(body.consent);
-
-      if (!artistName || !artistEmail || !trackLanguage || !trackTitle || !aiTool || !trackUrl) {
+      if (!artistName || !artistEmail || !trackLanguage || !trackTitle || !aiTool) {
         return Response.json(
           { ok: false, error: "Compila tutti i campi obbligatori contrassegnati con *." },
           { status: 400 }
         );
       }
 
-      if (!/^https?:\/\/\S+$/i.test(trackUrl)) {
+      if (!uploadedFile && !trackUrl) {
+        return Response.json(
+          { ok: false, error: "Carica un file audio dal dispositivo oppure inserisci un link valido." },
+          { status: 400 }
+        );
+      }
+
+      if (!uploadedFile && !/^https?:\/\/\S+$/i.test(trackUrl)) {
         return Response.json(
           { ok: false, error: "Inserisci un link valido (che inizi con http:// o https://)." },
+          { status: 400 }
+        );
+      }
+
+      if (uploadedFile && uploadedFile.size > MAX_FILE_BYTES) {
+        return Response.json(
+          { ok: false, error: "Il file supera i 15 MB massimi consentiti. Carica un MP3 più leggero o usa un link Google Drive." },
           { status: 400 }
         );
       }
@@ -177,8 +266,30 @@ export class ListenerCounter extends DurableObject {
         );
       }
 
+      const submissionId = `AIRE-${now.toString(36).toUpperCase()}`;
+      let fileName = null;
+      let fileSize = null;
+
+      if (uploadedFile) {
+        const bytes = new Uint8Array(await uploadedFile.arrayBuffer());
+        const chunks = Math.ceil(bytes.length / CHUNK_SIZE);
+        for (let i = 0; i < chunks; i++) {
+          const slice = bytes.subarray(i * CHUNK_SIZE, (i + 1) * CHUNK_SIZE);
+          await this.ctx.storage.put(`file:${submissionId}:${i}`, slice);
+        }
+        fileName = String(uploadedFile.name || `${submissionId}.mp3`).slice(0, 140);
+        fileSize = bytes.length;
+        await this.ctx.storage.put(`filemeta:${submissionId}`, {
+          name: fileName,
+          type: uploadedFile.type || "audio/mpeg",
+          size: fileSize,
+          chunks
+        });
+        trackUrl = `${url.origin}/api/submissions/file/${submissionId}?token=${encodeURIComponent(this.getAdminToken())}`;
+      }
+
       const submission = {
-        id: `AIRE-${now.toString(36).toUpperCase()}`,
+        id: submissionId,
         submittedAt: new Date(now).toISOString(),
         artistName,
         artistEmail,
@@ -187,6 +298,8 @@ export class ListenerCounter extends DurableObject {
         trackTitle,
         aiTool,
         trackUrl,
+        fileName,
+        fileSize,
         consentAccepted: true,
         liberatoriaVersion: "Dicembre 2026"
       };
@@ -215,6 +328,10 @@ export class ListenerCounter extends DurableObject {
   async fetch(request) {
     const url = new URL(request.url);
     const now = Date.now();
+
+    if (url.pathname.startsWith("/api/submissions/file/")) {
+      return this.handleFileDownload(url);
+    }
 
     if (url.pathname === "/api/submissions") {
       return this.handleSubmissions(request, url, now);
@@ -285,7 +402,11 @@ export class ListenerCounter extends DurableObject {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (url.pathname === "/api/listeners" || url.pathname === "/api/submissions") {
+    if (
+      url.pathname === "/api/listeners" ||
+      url.pathname === "/api/submissions" ||
+      url.pathname.startsWith("/api/submissions/file/")
+    ) {
       const id = env.LISTENER_COUNTER.idFromName("global");
       const stub = env.LISTENER_COUNTER.get(id);
       return stub.fetch(request);
