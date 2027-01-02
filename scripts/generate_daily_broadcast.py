@@ -21,7 +21,7 @@ os.makedirs(DATA_DIR, exist_ok=True)
 
 HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
 
-AIRE_RSS = "https://news.google.com/rss/search?q=italiani+all%27estero+OR+AIRE+OR+consolato+OR+Farnesina&hl=it&gl=IT&ceid=IT:it"
+AIRE_RSS = "https://news.google.com/rss/search?q=(AIRE+OR+consolato+OR+Farnesina+OR+%22italiani+all%27estero%22+OR+cittadinanza+OR+passaporto)+-tv+-streaming+-partita+-calcio+-rugby+-serie+-probabili+-pagelle+-calciomercato&hl=it&gl=IT&ceid=IT:it"
 RSS_SOURCES = [
     "https://www.ansa.it/sito/notizie/mondo/mondo_rss.xml",
     "https://www.ansa.it/sito/ansait_rss.xml",
@@ -95,6 +95,23 @@ def clean_summary_text(raw_html, title):
     return desc
 
 
+SPAM_KEYWORDS = (
+    "dove guardare", "in tv", "streaming", "probabili formazioni",
+    "pagelle", "pronostico", "calciomercato", "serie a", "serie b",
+    "champions", "europa league", "prem rugby", "monza - milan",
+)
+
+
+def is_noisy_title(title):
+    low = title.lower()
+    if any(k in low for k in SPAM_KEYWORDS):
+        return True
+    letters = [c for c in title if c.isalpha()]
+    if letters and sum(1 for c in letters if c.isupper()) > len(letters) * 0.6:
+        return True
+    return False
+
+
 def fetch_tg_news(limit=5):
     """Fetches AIRE / Italians-abroad headlines + Mondo/Italia summaries from RSS."""
     items = []
@@ -115,12 +132,12 @@ def fetch_tg_news(limit=5):
                 raw_t = re.sub(r"\s+", " ", t_el.text).strip()
                 # Strip trailing " - Source Name" added by Google News
                 title = re.sub(r"\s+-\s+[^-]+$", "", raw_t).strip().rstrip(".,;:")
-                if title in seen or len(title) < 15:
+                if title in seen or len(title) < 15 or is_noisy_title(title):
                     continue
                 seen.add(title)
                 items.append({
                     "title": title,
-                    "summary": "Aggiornamento dedicato alle comunità italiane all'estero e ai servizi consolari.",
+                    "summary": "",
                     "link": l_el.text.strip() if l_el is not None and l_el.text else "",
                 })
     except Exception as e:
