@@ -158,11 +158,11 @@ window.RADIO_PLAYLIST = [
     duration: 179
   },
   {
-    title: "Ultimate Influence Dance (Remix)",
+    title: "Far From Home",
     artist: "Radio AIRE Live • AI Original",
-    tag: "English • Club AI",
-    src: "audio/Ultimate Influence Dance_1.mp3",
-    duration: 172
+    tag: "English • Synth-Pop AI",
+    src: "audio/Far From Home.mp3",
+    duration: 178
   },
   {
     title: "Volvamos a Hacer el Amor",
