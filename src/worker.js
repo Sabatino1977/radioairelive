@@ -54,7 +54,7 @@ export class ListenerCounter extends DurableObject {
         headers,
         body: JSON.stringify({
           from: fromAddress,
-          to: ["info@radioairelive.com"],
+          to: ["info@radioairelive.com", "alibertisabatino@hotmail.it"],
           reply_to: submission.artistEmail,
           subject: `[Nuovo Brano AI] ${submission.trackTitle} — ${submission.artistName} (${submission.id})`,
           text:
