@@ -452,12 +452,13 @@
   const feedback = document.getElementById("form-feedback");
 
   if (form && feedback) {
-    form.addEventListener("submit", (event) => {
+    form.addEventListener("submit", async (event) => {
       event.preventDefault();
       feedback.className = "form-feedback";
 
       const artistName = form.artist_name.value.trim();
       const artistEmail = form.artist_email.value.trim();
+      const artistCity = form.artist_city.value.trim();
       const trackLanguage = form.track_language.value.trim();
       const trackTitle = form.track_title.value.trim();
       const aiTool = form.ai_tool.value;
@@ -470,27 +471,63 @@
         return;
       }
 
+      if (!/^https?:\/\/\S+$/i.test(trackUrl)) {
+        feedback.textContent = "Inserisci un link valido al file audio (che inizi con http:// o https://).";
+        feedback.classList.add("is-error");
+        return;
+      }
+
       if (!consent) {
         feedback.textContent = "Devi accettare la liberatoria per poter inviare il brano.";
         feedback.classList.add("is-error");
         return;
       }
 
-      const subject = encodeURIComponent(`[Invio Brano AI] ${trackTitle} - ${artistName}`);
-      const body = encodeURIComponent(
-        `Artista: ${artistName}\n` +
-        `Email: ${artistEmail}\n` +
-        `Città/Paese: ${form.artist_city.value.trim() || "Non specificato"}\n` +
-        `Titolo brano: ${trackTitle}\n` +
-        `Lingua: ${trackLanguage}\n` +
-        `Piattaforma AI: ${aiTool}\n` +
-        `Link audio: ${trackUrl}\n\n` +
-        `Liberatoria accettata: SÌ (confermo titolarità diritti commerciali/di diffusione e assenza di vincoli SIAE/SCF).`
-      );
+      const submitBtn = form.querySelector('button[type="submit"]');
+      const originalBtnText = submitBtn ? submitBtn.textContent : "";
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Invio in corso...";
+      }
 
-      feedback.textContent = "Dati verificati! Si sta aprendo la tua app email per completare l'invio a info@radioairelive.com.";
-      feedback.classList.add("is-success");
-      window.location.href = `mailto:info@radioairelive.com?subject=${subject}&body=${body}`;
+      try {
+        const res = await fetch("/api/submissions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            artistName,
+            artistEmail,
+            artistCity,
+            trackLanguage,
+            trackTitle,
+            aiTool,
+            trackUrl,
+            consent
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+
+        if (!res.ok || !data.ok) {
+          feedback.textContent = data.error || "Errore durante l'invio. Riprova tra qualche istante o scrivi a info@radioairelive.com.";
+          feedback.classList.add("is-error");
+          return;
+        }
+
+        form.reset();
+        feedback.textContent =
+          `Brano "${trackTitle}" ricevuto e registrato (ID: ${data.id})! ` +
+          `La nostra redazione lo ascolterà per l'inserimento in palinsesto. ` +
+          `Conferma liberatoria (${data.liberatoriaVersion || "Dicembre 2026"}): licenza gratuita e NON esclusiva per la messa in onda e promozione su Radio AIRE Live, senza cessione dei diritti e revocabile in qualsiasi momento scrivendo a info@radioairelive.com.`;
+        feedback.classList.add("is-success");
+      } catch (_) {
+        feedback.textContent = "Errore di connessione durante l'invio. Riprova o scrivi direttamente a info@radioairelive.com.";
+        feedback.classList.add("is-error");
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = originalBtnText;
+        }
+      }
     });
   }
 
